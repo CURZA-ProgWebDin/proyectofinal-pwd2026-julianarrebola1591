@@ -1,8 +1,8 @@
-"""tablas faltantes
+"""tablas iniciales
 
-Revision ID: 476d5b986bf5
-Revises: 7f021feb5af1
-Create Date: 2026-12-26 21:11:55.879980
+Revision ID: f016b2774b0d
+Revises: 
+Create Date: 2026-12-26 21:31:16.474526
 
 """
 from alembic import op
@@ -10,8 +10,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '476d5b986bf5'
-down_revision = '7f021feb5af1'
+revision = 'f016b2774b0d'
+down_revision = None
 branch_labels = None
 depends_on = None
 
@@ -21,6 +21,14 @@ def upgrade():
     op.create_table('categorias',
     sa.Column('nombre', sa.String(length=80), nullable=False),
     sa.Column('descripcion', sa.String(length=255), nullable=True),
+    sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=True),
+    sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=True),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('nombre')
+    )
+    op.create_table('roles',
+    sa.Column('nombre', sa.String(length=20), nullable=False),
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=True),
     sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=True),
@@ -91,5 +99,6 @@ def downgrade():
         batch_op.drop_index(batch_op.f('ix_usuarios_email'))
 
     op.drop_table('usuarios')
+    op.drop_table('roles')
     op.drop_table('categorias')
     # ### end Alembic commands ###

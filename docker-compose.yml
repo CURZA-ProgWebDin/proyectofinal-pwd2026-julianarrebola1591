@@ -1,7 +1,7 @@
 services:
   backend:
     build: ./backend
-    container_name: flask_fm
+    container_name: flask_economia
     depends_on:
       - db
     env_file:
@@ -11,10 +11,10 @@ services:
     volumes:
       - ./backend:/app
     networks:
-      - fm_network
+      - economia_network
   db:
     image: postgres:15
-    container_name: fm_postgres
+    container_name: economia_postgres
     ports:
       - 5433:5432
     environment:
@@ -24,10 +24,10 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
-      - fm_network
+      - economia_network
   pgdamin:
     image: dpage/pgadmin4
-    container_name: pgadmin_fm
+    container_name: pgadmin_economia
     ports:
      - 5050:80
     environment:
@@ -39,12 +39,12 @@ services:
     volumes:
       - pgadmin_data:/var/lib/pgadmin
     networks:
-      - fm_network 
+      - economia_network 
 
 volumes:
   pgdata:
   pgadmin_data:
 
 networks:
-  fm_network:
+  economia_network:
     driver: bridge
