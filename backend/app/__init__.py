@@ -1,8 +1,9 @@
-from flask import Flask
+from flask import Flask, jsonify
 from flask_cors import CORS
 
 from .extensions import db, jwt, migrate
 from .config import Config
+from .utils.errors import AppError
 
 
 def create_app():
@@ -14,7 +15,23 @@ def create_app():
     migrate.init_app(app, db)
     CORS(app)
 
-    from app import models
+    @app.errorhandler(AppError)
+    def manejar_app_error(e):
+        return jsonify({"error": e.mensaje}), e.status
+
+    @jwt.unauthorized_loader
+    def sin_token(motivo):
+        return jsonify({"error": "Falta el token de autenticación"}), 401
+
+    @jwt.invalid_token_loader
+    def token_invalido(motivo):
+        return jsonify({"error": "Token inválido"}), 401
+
+    @jwt.expired_token_loader
+    def token_expirado(jwt_header, jwt_payload):
+        return jsonify({"error": "El token expiró", "code": "token_expired"}), 401
+
+    from app import models  # noqa: F401
 
     from app.routes.auth_routes import auth_bp
     from app.routes.categoria_routes import categorias_bp
@@ -23,7 +40,7 @@ def create_app():
     from app.routes.presupuesto_routes import presupuestos_bp
     from app.routes.estadistica_routes import estadisticas_bp
     from app.routes.reporte_routes import reportes_bp
-
+    
     app.register_blueprint(auth_bp)
     app.register_blueprint(categorias_bp)
     app.register_blueprint(gastos_bp)
